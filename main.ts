@@ -5,7 +5,7 @@
 //
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -28,9 +28,17 @@ function copyTree(name: string): void {
   cpSync(from, to, { recursive: true, dereference: false });
 }
 
-function main(): void {
-  rmSync(OUTPUT_DIR, { recursive: true, force: true });
+// The grader hands us /output as a mount: removing the directory itself
+// fails (EBUSY), so clear only its contents, never the directory.
+function clearOutputDir(): void {
   mkdirSync(OUTPUT_DIR, { recursive: true });
+  for (const entry of readdirSync(OUTPUT_DIR)) {
+    rmSync(join(OUTPUT_DIR, entry), { recursive: true, force: true });
+  }
+}
+
+function main(): void {
+  clearOutputDir();
   copyTree('game');
   copyTree('screenshots');
   const dossier = buildDossier(OUTPUT_DIR, CAPS);
