@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Senja Spots — Cari Bedanya</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #1c130e;
+    --panel: #2a1c12;
+    --line: #5a3d24;
+    --cream: #fff3d6;
+    --gold: #ffb347;
+    --soft-gold: #ffd98a;
+    --coral: #ff7a59;
+    --teal: #3ec6a7;
+    --muted: #c9a582;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--cream);
+    font-family: "Trebuchet MS", Verdana, sans-serif; }
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  header { width: 100%; max-width: 1220px; padding: 12px 20px 8px; display: flex;
+    flex-wrap: wrap; align-items: baseline; gap: 8px 18px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: 1px; color: var(--gold); }
+  h1 small { font-size: 14px; color: var(--muted); letter-spacing: 0; }
+  #hud { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+  .chip strong { color: var(--soft-gold); }
+  #hud-time.low { color: #ff8a7a; border-color: #ff8a7a; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0.55; } }
+  #timebar-wrap { width: 100%; max-width: 1220px; padding: 0 20px; }
+  #timebar-track { height: 8px; background: #3a2a1a; border-radius: 99px; overflow: hidden; }
+  #hud-timebar { height: 100%; width: 100%; background: linear-gradient(90deg, var(--teal), var(--gold));
+    border-radius: 99px; transition: width 0.3s linear; }
+  #hud-timebar.low { background: linear-gradient(90deg, #ff5a4e, #ff8a5c); }
+  main { width: 100%; max-width: 1220px; padding: 10px 20px 4px; }
+  #panels { display: flex; gap: 20px; justify-content: center; }
+  .panel-wrap { position: relative; }
+  .panel-wrap canvas { display: block; width: 560px; max-width: calc(50vw - 32px);
+    height: auto; border: 3px solid var(--line); border-radius: 12px;
+    background: #222; cursor: crosshair; }
+  .panel-tag { position: absolute; top: -11px; left: 14px; background: var(--gold); color: #241708;
+    font-weight: bold; font-size: 13px; padding: 2px 10px; border-radius: 999px; }
+  .panel-tag.right { background: var(--teal); }
+  #flash { min-height: 26px; text-align: center; font-size: 15px; color: var(--soft-gold);
+    opacity: 0; transition: opacity 0.25s; padding-top: 4px; }
+  #flash.show { opacity: 1; }
+  footer { width: 100%; max-width: 1220px; padding: 2px 20px 14px; display: flex;
+    flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--cream); padding: 8px 16px; }
+  button:hover { border-color: var(--gold); color: var(--soft-gold); }
+  button.primary { background: var(--gold); color: #241708; border-color: var(--gold); font-weight: bold; }
+  button.primary:hover { background: var(--soft-gold); }
+  .keys { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .keys b { color: var(--cream); }
+  .overlay { position: fixed; inset: 0; background: rgba(16, 9, 5, 0.82);
+    display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .overlay.hidden { display: none; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 28px 32px; max-width: 560px; width: calc(100% - 40px); text-align: center;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55); }
+  .card h2 { margin: 0 0 8px; color: var(--gold); font-size: 30px; }
+  .card p { margin: 8px 0; line-height: 1.55; color: var(--cream); }
+  .card .sub { color: var(--muted); font-size: 14px; }
+  .big-score { font-size: 52px; font-weight: bold; color: var(--soft-gold); margin: 6px 0; }
+  .level-cards { display: flex; gap: 10px; margin: 16px 0; }
+  .level-card { flex: 1; background: #241708; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 8px; cursor: pointer; text-align: center; }
+  .level-card:hover { border-color: var(--gold); }
+  .level-card b { display: block; color: var(--soft-gold); margin-bottom: 4px; }
+  .level-card span { font-size: 12px; color: var(--muted); }
+  .row { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Senja Spots <small>· cari bedanya</small></h1>
+  <div id="hud">
+    <span class="chip" id="hud-level">1 · Taman Senja</span>
+    <span class="chip"><strong id="hud-counter">Tersisa 7 / 7</strong></span>
+    <span class="chip" id="hud-found">Ditemukan 0</span>
+    <span class="chip">⏱ <strong id="hud-time">2:30</strong></span>
+    <span class="chip">Skor <strong id="hud-score">0</strong></span>
+    <span class="chip" id="hud-combo"></span>
+    <span class="chip" id="hud-hints">Hint: 3 (H)</span>
+    <span class="chip" id="hud-best"></span>
+  </div>
+</header>
+<div id="timebar-wrap"><div id="timebar-track"><div id="hud-timebar"></div></div></div>
+<main>
+  <div id="panels">
+    <div class="panel-wrap">
+      <span class="panel-tag">A · Asli</span>
+      <canvas id="panel-left" width="560" height="420" aria-label="Gambar asli"></canvas>
+    </div>
+    <div class="panel-wrap">
+      <span class="panel-tag right">B · Ada bedanya</span>
+      <canvas id="panel-right" width="560" height="420" aria-label="Gambar dengan perbedaan"></canvas>
+    </div>
+  </div>
+  <div id="flash" aria-live="polite"></div>
+</main>
+<footer>
+  <button id="btn-hint">💡 Hint (H)</button>
+  <button id="btn-restart">↻ Ulang level (R)</button>
+  <button id="btn-mute">Suara: Nyala (M)</button>
+  <span class="keys"><b>1–3</b> pilih level · <b>N</b> lanjut · <b>Esc</b> menu · klik gambar untuk menandai bedanya</span>
+</footer>
+
+<div class="overlay" id="overlay-start">
+  <div class="card">
+    <h2>Senja Spots</h2>
+    <p>Dua gambar nyaris sama. <b>7–10 perbedaan</b> bersembunyi di gambar kanan.
+       Klik perbedaannya di gambar mana pun — lingkaran emas menandai temuanmu di kedua sisi.</p>
+    <p class="sub">Klik salah: −25 poin dan −5 detik. Temuan beruntun menaikkan combo.
+       Hint (H) hanya 3 per level. Selesaikan ketiga suasana sebelum waktu habis!</p>
+    <div class="level-cards">
+      <div class="level-card" id="level-card-0" role="button" tabindex="0"><b>1 · Taman Senja</b><span>7 beda · 2:30 · mudah</span></div>
+      <div class="level-card" id="level-card-1" role="button" tabindex="0"><b>2 · Pelabuhan Pagi</b><span>8 beda · 2:30 · sedang</span></div>
+      <div class="level-card" id="level-card-2" role="button" tabindex="0"><b>3 · Kafe Malam</b><span>10 beda · 3:00 · sulit</span></div>
+    </div>
+    <p id="start-best" class="sub"></p>
+    <div class="row"><button class="primary" id="btn-start">▶ Mulai bermain (Enter)</button></div>
+    <p class="sub">Semua gambar digambar prosedural di canvas — tanpa file eksternal, tanpa internet.</p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay-clear">
+  <div class="card">
+    <h2 id="clear-title">Level selesai!</h2>
+    <p id="clear-stats"></p>
+    <p class="sub">Semua perbedaan di level ini sudah ketemu. Siap ke suasana berikutnya?</p>
+    <div class="row"><button class="primary" id="btn-next">Lanjut (N)</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay-complete">
+  <div class="card">
+    <h2>Semua suasana selesai! 🎉</h2>
+    <div class="big-score" id="complete-score">0</div>
+    <p id="complete-best"></p>
+    <p id="complete-detail" class="sub"></p>
+    <div class="row">
+      <button class="primary" id="btn-again">↻ Main lagi</button>
+      <button id="btn-menu">Menu utama</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay-timeup">
+  <div class="card">
+    <h2>Waktu habis! ⏱</h2>
+    <p id="timeup-detail"></p>
+    <p class="sub">Tenang — perbedaannya masih di sana. Coba lagi, kali ini lebih cepat matanya.</p>
+    <div class="row">
+      <button class="primary" id="btn-retry">↻ Coba lagi (R)</button>
+      <button id="btn-menu2">Menu utama</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
